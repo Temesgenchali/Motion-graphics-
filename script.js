@@ -137,3 +137,37 @@ playBtn.addEventListener("click", () => playAnimation());
 
 // Initial preview
 drawFrame(1);
+// Video Export
+exportBtn.onclick = () => {
+  exportBtn.disabled = true;
+  exportBtn.textContent = "Recording...";
+
+  const stream = canvas.captureStream(60);
+  const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+  const chunks = [];
+
+  recorder.ondataavailable = (e) => {
+    if (e.data.size > 0) chunks.push(e.data);
+  };
+
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: "video/webm" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `motion-${isVertical ? "9x16" : "16x9"}.webm`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    exportBtn.disabled = false;
+    exportBtn.textContent = "⬇ Export";
+  };
+
+  recorder.start();
+  playSequence(() => setTimeout(() => recorder.stop(), 200));
+};
+
+// Initialize
+syncInspector();
+updateUI();
+renderScene(currentTime);
